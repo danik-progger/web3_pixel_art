@@ -1,42 +1,72 @@
-# sv
+# Pixel Canvas
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+On-chain 16×16 pixel art canvas. Each pixel change is a blockchain transaction.
 
-## Creating a project
+Built with SvelteKit + viem + Solidity.
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Stack
 
-```sh
-# create a new project
-npx sv create my-app
+- **Frontend:** SvelteKit 5 + TypeScript + Tailwind CSS
+- **Blockchain:** Ethereum (Anvil / Base Sepolia)
+- **Web3:** viem — read/write contracts, event subscriptions
+- **Contract:** Solidity (deployed via Remix IDE)
+
+## Quick Start
+
+### 1. Start local chain
+
+```bash
+anvil
 ```
 
-To recreate this project with the same configuration:
+Leave the terminal open.
 
-```sh
-# recreate this project
-bun x sv@0.15.3 create --template minimal --types ts --add vitest="usages:unit,component" tailwindcss="plugins:none" --install bun web3_pixel_art
+### 2. Set environment
+
+Copy `.env.example` to `.env`:
+
+```bash
+cp .env.example .env
 ```
 
-## Developing
+### 3. Deploy contract
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+1. Open [Remix IDE](https://remix.ethereum.org)
+2. Create `contracts/PixelCanvas.sol` and paste code from `contracts/PixelCanvas.sol`
+3. Compile → Deploy with **Browser Extension** → select **Anvil Local** in MetaMask
+4. Copy deployed contract address into `.env`:
 
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+```
+PUBLIC_CONTRACT_ADDRESS=0xYourDeployedAddress
 ```
 
-## Building
+### 4. Run
 
-To create a production version of your app:
-
-```sh
-npm run build
+```bash
+bun install
+bun run dev
 ```
 
-You can preview the production build with `npm run preview`.
+Connect MetaMask (Anvil Local, Chain ID 31337) and start painting.
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+## Scripts
+
+| Command | Description |
+|---|---|
+| `bun run dev` | Start dev server |
+| `bun run build` | Production build |
+| `bun run preview` | Preview production build |
+| `bun run check` | Type-check with svelte-check |
+
+## Contract
+
+`contracts/PixelCanvas.sol` stores 256 pixels (16×16) as `uint256` colors (0xRRGGBB). Functions:
+
+- `setPixel(index, color)` — write a pixel (costs gas)
+- `getCanvas()` — read all 256 pixels (free)
+- `getPixel(index)` — read a single pixel
+- `PixelChanged` event for real-time updates
+
+## Moving to Testnet / Mainnet
+
+Swap `localAnvil` chain config and RPC in `+page.svelte` to use Base Sepolia or any EVM chain.
